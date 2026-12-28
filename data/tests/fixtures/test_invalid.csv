@@ -1,0 +1,13 @@
+withdrawal_id,status,apply_status,apply_amount
+W01,Completed,Completed,-100.50
+W02,Success,Success,-100.50
+W01,Success,Success,-100.50
+,Completed,Completed,-100.50
+W03,Success,-100.50
+W04,Completed,Reversed,-100.50
+W05,Failed,Success,-100.50
+W06,Success,Failed,-100.50
+W07,,,-100.50
+W08,completed,Completed,-100.50
+W09,Failed,Success,-100.50
+W09,Success,Success,-100.50

@@ -1,4 +1,5 @@
 import csv
+import decimal
 
 def load_header_contract(file_path):
 
@@ -52,12 +53,17 @@ def validate_withdrawal(file_path, expected_header):
         withdrawal_id_index = header.index("withdrawal_id")
         status_index = header.index("status")
         apply_status_index = header.index("apply_status")
+        apply_amount_index = header.index("apply_amount")
 
         status_set = {"Completed", "Success", "Ongoing", "Reversed"}
 
         count = 0
         invalid_count = 0
         withdrawal_ids = set()
+
+        precision = 12
+        scale = 2
+        integer_digits = precision - scale
 
         withdrawal_id = ""
 
@@ -92,6 +98,33 @@ def validate_withdrawal(file_path, expected_header):
 
                 if row[apply_status_index] not in status_set:
                     errors.append("Invalid apply_status")
+
+                try:
+                    new_amount = decimal.Decimal(row[apply_amount_index])
+
+                    if not new_amount.is_finite():
+                        errors.append("Invalid apply amount: Non-finite")
+
+                    elif new_amount >= 0:
+                        errors.append("Invalid apply amount: Positive or zero")
+
+                    elif abs(new_amount) >= 10 ** integer_digits:
+                        errors.append("Invalid apply amount: Overflow")
+
+                    else:
+                        rounded_amount = new_amount.quantize(
+                            decimal.Decimal(f"1e-{scale}"),
+                            rounding=decimal.ROUND_HALF_UP
+                        )
+
+                        if abs(rounded_amount) >= 10 ** integer_digits:
+                            errors.append("Invalid apply amount: Overflow")
+
+                        elif rounded_amount != new_amount:
+                            errors.append("Invalid apply amount: Precision loss")
+
+                except decimal.InvalidOperation:
+                    errors.append("Invalid apply amount: Invalid format")
 
             if errors:
                 invalid_count += 1

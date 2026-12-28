@@ -1,0 +1,14 @@
+withdrawal_id,status,apply_status,apply_amount
+W01,Completed,Success,-100.50
+W02,Completed,Success,0
+W03,Completed,Success,NaN
+W04,Completed,Success,Infinity
+W05,Completed,Success,-Infinity
+W06,Completed,Success,abc
+W07,Completed,Success,
+W08,Completed,Success,100.50
+W09,Completed,Success,-9999999999.99
+W10,Completed,Success,-9999999999.995
+W11,Completed,Success,-100.501
+W12,Completed,Success,-100.5000
+W13,Completed,Success,-1E+100

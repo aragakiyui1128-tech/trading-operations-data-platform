@@ -223,7 +223,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Project-specific data
-/data/
+/data/raw/
 
 # Power BI files
 *.pbix
@@ -231,3 +231,4 @@ __marimo__/
 # Practice files
 /deposit_etl_practice/
 /practice_csv_validation.py
+/practice.py
