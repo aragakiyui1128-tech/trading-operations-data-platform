@@ -1,5 +1,6 @@
 import csv
 import decimal
+import datetime
 
 def load_header_contract(file_path):
 
@@ -54,8 +55,12 @@ def validate_withdrawal(file_path, expected_header):
         status_index = header.index("status")
         apply_status_index = header.index("apply_status")
         apply_amount_index = header.index("apply_amount")
+        wd_application_time_index = header.index("wd_application_time")
+        wd_operation_time_index = header.index("wd_operation_time")
 
         status_set = {"Completed", "Success", "Ongoing", "Reversed"}
+
+        time_format = "%Y-%m-%d %H:%M:%S"
 
         count = 0
         invalid_count = 0
@@ -125,6 +130,46 @@ def validate_withdrawal(file_path, expected_header):
 
                 except decimal.InvalidOperation:
                     errors.append("Invalid apply amount: Invalid format")
+
+                app_time = row[wd_application_time_index]
+                op_time = row[wd_operation_time_index]
+
+                new_app_time = None
+                new_op_time = None
+
+                if app_time == "":
+                    errors.append("Invalid application time: Empty")
+
+                else:
+                    try:
+                        new_app_time = datetime.datetime.strptime(app_time, time_format)
+
+                        formatted_app_time = new_app_time.strftime(time_format)
+
+                        if formatted_app_time != app_time:
+                            errors.append("Invalid application time format")
+
+                    except ValueError:
+                        errors.append("Invalid application time")
+
+                if op_time == "":
+                    errors.append("Invalid operation time: Empty")
+
+                else:
+                    try:
+                        new_op_time = datetime.datetime.strptime(op_time, time_format)
+
+                        formatted_op_time = new_op_time.strftime(time_format)
+
+                        if formatted_op_time != op_time:
+                            errors.append("Invalid operation time format")
+
+                    except ValueError:
+                        errors.append("Invalid operation time")
+
+                if new_app_time and new_op_time:
+                    if new_op_time < new_app_time:
+                        errors.append("Invalid time order")
 
             if errors:
                 invalid_count += 1
