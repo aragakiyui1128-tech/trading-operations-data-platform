@@ -41,15 +41,15 @@ def validate_withdrawal(file_path, expected_header):
 
         if not header:
             print("Invalid input file: Empty header")
-            return False
+            return (False, None)
 
         if len(header) != len(expected_header):
             print(f"Invalid input file: Expected {len(expected_header)}, got {len(header)}")
-            return False
+            return (False, None)
 
         if header != expected_header:
             print("Invalid input file: Header mismatch")
-            return False
+            return (False, None)
 
         withdrawal_id_index = header.index("withdrawal_id")
         status_index = header.index("status")
@@ -184,7 +184,7 @@ def validate_withdrawal(file_path, expected_header):
 
         if count == 0:
             print("Invalid file: Only header, no data")
-            return False
+            return (False, count)
 
         print(f"Actual columns: {len(header)}")
         print("Header validation: Passed")
@@ -193,9 +193,9 @@ def validate_withdrawal(file_path, expected_header):
 
         if invalid_count != 0:
             print("Invalid file: Invalid rows exist")
-            return False
+            return (False, count)
 
-        return True
+        return (True, count)
 
 if __name__ == "__main__":
     expected_header = load_header_contract(
@@ -204,7 +204,7 @@ if __name__ == "__main__":
 
     if expected_header is not None:
 
-        is_valid = validate_withdrawal(
+        is_valid, count = validate_withdrawal(
             "./data/raw/synthetic_withdrawal.csv",
             expected_header
         )

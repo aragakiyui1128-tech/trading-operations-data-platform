@@ -6,9 +6,10 @@ header_path = "./config/withdrawal_header.csv"
 test_header = load_header_contract(header_path)
 
 def test(file_path, test_header):
-    test_result = validate_withdrawal(file_path, test_header)
+    test_result, count = validate_withdrawal(file_path, test_header)
     print(test_result)
-    return test_result
+    print(count)
+    return (test_result, count)
 
 if __name__ == "__main__":
     # test("./data/tests/fixtures/test_invalid.csv", test_header)
