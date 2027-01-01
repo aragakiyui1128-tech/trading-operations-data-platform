@@ -6,6 +6,8 @@ def load_withdrawals(file_path, expected_row_count, header):
 
     password = getpass("PostgreSQL password: ")
 
+    target_database = "trading_ops_dev"
+
     identifiers = []
 
     for column in header:
@@ -13,6 +15,11 @@ def load_withdrawals(file_path, expected_row_count, header):
         identifiers.append(identifier)
 
     column_list = psycopg.sql.SQL(", ").join(identifiers)
+
+    check_database_query = """
+        SELECT
+            current_database()
+    """
 
     truncate_query = """
         TRUNCATE TABLE staging.withdrawals
@@ -43,11 +50,18 @@ def load_withdrawals(file_path, expected_row_count, header):
         host="localhost",
         port=5432,
         dbname="trading_ops_dev",
-        user="postgres",
+        user="withdrawal_loader",
         password=password
     ) as conn:
 
         with conn.cursor() as cur:
+
+            cur.execute(check_database_query)
+
+            current_database = cur.fetchone()[0]
+
+            if current_database != target_database:
+                raise ValueError(f"Database mismatch: expected {target_database}, got {current_database}")
 
             cur.execute(truncate_query)
 
@@ -60,7 +74,7 @@ def load_withdrawals(file_path, expected_row_count, header):
             actual_row_count = cur.fetchone()[0]
 
             if actual_row_count != expected_row_count:
-                raise ValueError(f"expected: {expected_row_count}, actual: {actual_row_count}")
+                raise ValueError(f"Row count mismatch: expected {expected_row_count}, got {actual_row_count}")
 
     return print("copy successful")
 
